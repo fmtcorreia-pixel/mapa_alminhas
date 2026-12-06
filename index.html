@@ -54,6 +54,23 @@
             z-index: 1;
         }
 
+        /* Destaque dos ícones (pins) no mapa */
+        .custom-pin {
+            background: transparent;
+            border: none;
+        }
+
+        .pin-svg {
+            display: block;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.78));
+            transition: transform 0.15s ease;
+            transform-origin: bottom center;
+        }
+
+        .custom-pin:hover .pin-svg {
+            transform: scale(1.18);
+        }
+
         /* Painel de Controlo Desktop */
         .control-panel {
             position: absolute;
@@ -176,10 +193,12 @@
         }
 
         .legend-dot {
-            width: 9px;
-            height: 9px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
             display: inline-block;
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 0 2px rgba(0,0,0,0.55);
         }
 
         /* Ecrã de Carregamento */
@@ -259,11 +278,11 @@
             font-weight: bold;
         }
 
-        .badge-alminhas { background: #2980b9; color: white; }
-        .badge-nicho { background: #27ae60; color: white; }
-        .badge-cruz { background: #c0392b; color: white; }
-        .badge-nicho-cruz { background: #8e44ad; color: white; }
-        .badge-outro { background: #7f8c8d; color: white; }
+        .badge-alminhas { background: #0066ff; color: white; }
+        .badge-nicho { background: #00b85c; color: white; }
+        .badge-cruz { background: #e61919; color: white; }
+        .badge-nicho-cruz { background: #9b26b6; color: white; }
+        .badge-outro { background: #455a64; color: white; }
 
         .popup-body {
             padding: 10px 12px;
@@ -486,10 +505,10 @@
             <button id="btn-limpar" class="btn-limpar-filtros" type="button">🔄 Repor Filtros</button>
 
             <div class="legend">
-                <div class="legend-item"><span class="legend-dot" style="background:#2980b9;"></span> Alminhas</div>
-                <div class="legend-item"><span class="legend-dot" style="background:#27ae60;"></span> Nicho</div>
-                <div class="legend-item"><span class="legend-dot" style="background:#c0392b;"></span> Cruz</div>
-                <div class="legend-item"><span class="legend-dot" style="background:#8e44ad;"></span> Nicho-Cruz</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#0066ff;"></span> Alminhas</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#00b85c;"></span> Nicho</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#e61919;"></span> Cruz</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#9b26b6;"></span> Nicho-Cruz</div>
             </div>
         </div>
 
@@ -618,34 +637,35 @@
         });
 
         // ====================================================================
-        // OTIMIZAÇÃO 2: CACHE DE ÍCONES POR TIPOLOGIA (EVITA CRIAR 7000 DIVS)
+        // OTIMIZAÇÃO 2: CACHE DE ÍCONES SVG DE ALTO CONTRASTE POR TIPOLOGIA
         // ====================================================================
         const ICONES_CACHE = {};
         function obterIcone(tipologia) {
             let tipoNorm = (tipologia || "").trim().toLowerCase();
             let chave = "outro";
-            let cor = "#7f8c8d";
+            let cor = "#455a64";
 
             if (tipoNorm.includes("alminha")) {
                 chave = "alminha";
-                cor = "#2980b9";
+                cor = "#0066ff";
             } else if (tipoNorm.includes("nicho-cruz") || tipoNorm.includes("nicho/cruz")) {
                 chave = "nicho-cruz";
-                cor = "#8e44ad";
+                cor = "#9b26b6";
             } else if (tipoNorm.includes("nicho")) {
                 chave = "nicho";
-                cor = "#27ae60";
+                cor = "#00b85c";
             } else if (tipoNorm.includes("cruz")) {
                 chave = "cruz";
-                cor = "#c0392b";
+                cor = "#e61919";
             }
 
             if (!ICONES_CACHE[chave]) {
                 ICONES_CACHE[chave] = L.divIcon({
                     className: 'custom-pin',
-                    html: `<div style="background-color: ${cor}; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 4px rgba(0,0,0,0.6);"></div>`,
-                    iconSize: [18, 18],
-                    iconAnchor: [9, 9]
+                    html: `<svg width="26" height="34" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg" class="pin-svg"><path d="M13 1.5C6.65 1.5 1.5 6.65 1.5 13C1.5 21.2 13 32.5 13 32.5C13 32.5 24.5 21.2 24.5 13C24.5 6.65 19.35 1.5 13 1.5Z" fill="${cor}" stroke="#ffffff" stroke-width="2.5"/><circle cx="13" cy="12.5" r="4.5" fill="#ffffff"/></svg>`,
+                    iconSize: [26, 34],
+                    iconAnchor: [13, 34],
+                    popupAnchor: [0, -32]
                 });
             }
             return ICONES_CACHE[chave];
